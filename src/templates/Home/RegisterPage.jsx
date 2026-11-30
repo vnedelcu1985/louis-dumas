@@ -353,12 +353,12 @@ export default function RegisterPage({
         onNavigateLink={onNavigateHome}
       />
 
-      {/* Deep Navy Forum Showcase & Poster Carousel Section (padded below fixed header) */}
-      <section className="bg-[#0C1B26] text-[#FBFAF5] pt-28 sm:pt-32 pb-16 px-6 md:px-16 border-b border-[#B48B44]/30">
+      {/* Light Ivory/White Forum Showcase, Poster Carousel & Registration Section */}
+      <section className="bg-[#FBFAF5] text-[#343434] pt-28 sm:pt-32 pb-20 px-6 md:px-16 border-b border-[#343434]/10 flex-1">
         <div className="max-w-6xl mx-auto">
           {/* Page Kicker & Selectable Cohort Tabs (Ordered by Date) */}
           <div className="mb-10">
-            <div className="text-[0.7rem] md:text-xs tracking-[0.35em] uppercase font-sans font-medium text-[#B48B44] mb-3">
+            <div className="text-[0.7rem] md:text-xs tracking-[0.35em] uppercase font-sans font-medium text-[#9D2933] mb-3">
               {isFr
                 ? 'Inscription aux forums — Sélectionner une cohorte'
                 : 'Forum Registration — Select a Cohort'}
@@ -374,17 +374,17 @@ export default function RegisterPage({
                     onClick={() => handleSelectEvent(ev)}
                     className={`text-left p-4 rounded-sm border transition-all duration-300 cursor-pointer ${
                       isSelected
-                        ? 'bg-[#0F2231] border-[#B48B44] shadow-[0_10px_30px_rgba(0,0,0,0.4)]'
-                        : 'bg-[#0A1620]/60 border-[#FBFAF5]/15 hover:border-[#B48B44]/60 opacity-75 hover:opacity-100'
+                        ? 'bg-white border-[#165E83] shadow-[0_8px_24px_rgba(22,94,131,0.12)]'
+                        : 'bg-white/60 border-[#343434]/15 hover:border-[#165E83]/50 hover:bg-white opacity-80 hover:opacity-100'
                     }`}
                   >
-                    <div className="text-[0.65rem] tracking-widest uppercase text-[#B48B44] font-mono mb-1">
+                    <div className="text-[0.65rem] tracking-widest uppercase text-[#9D2933] font-mono mb-1">
                       {ev.dateDisplay}
                     </div>
-                    <div className="text-sm font-serif text-[#FBFAF5] leading-snug mb-1">
+                    <div className="text-sm font-serif text-[#165E83] font-medium leading-snug mb-1">
                       {ev.cityShort || ev.city}
                     </div>
-                    <div className="text-[0.65rem] uppercase tracking-wider text-[#FBFAF5]/65">
+                    <div className="text-[0.65rem] uppercase tracking-wider text-[#343434]/65">
                       {ev.badge}
                     </div>
                   </button>
@@ -394,19 +394,19 @@ export default function RegisterPage({
           </div>
 
           {/* Selected Event Details + Poster Carousel */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start pt-6 border-t border-[#FBFAF5]/10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start pt-8 border-t border-[#343434]/10">
             {/* Left Column: Poster Carousel + Download PDF Function */}
             <div className="lg:col-span-5 flex flex-col items-center">
-              <div className="w-full max-w-[440px] bg-gradient-to-b from-[#0F2231] to-[#0A1620] border border-[#B48B44]/40 rounded-sm shadow-[0_25px_60px_rgba(0,0,0,0.65)] overflow-hidden">
+              <div className="w-full max-w-[440px] bg-white border border-[#343434]/15 rounded-sm shadow-[0_16px_40px_rgba(0,0,0,0.08)] overflow-hidden">
                 {/* Carousel Top Action Bar: Download PDF */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-[#FBFAF5]/10 bg-[#0A1620]/95">
-                  <span className="text-[0.65rem] font-mono uppercase tracking-widest text-[#FBFAF5]/60">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-[#343434]/10 bg-[#FBFAF5]">
+                  <span className="text-[0.65rem] font-mono uppercase tracking-widest text-[#343434]/60">
                     {activeSlideIndex + 1} / {slides.length}
                   </span>
                   <a
                     href={activeBrochure.pdfUrl}
                     download={activeBrochure.pdfFileName}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm border border-[#FBFAF5]/25 hover:border-[#B48B44] text-[0.68rem] uppercase tracking-widest text-[#B48B44] hover:text-[#FBFAF5] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm border border-[#165E83] text-[#165E83] hover:bg-[#165E83] hover:text-[#FBFAF5] text-[0.68rem] uppercase tracking-widest transition-colors font-medium"
                   >
                     <span>{downloadPdfLabel}</span>
                   </a>
@@ -414,7 +414,7 @@ export default function RegisterPage({
 
                 {/* Fixed-Size Poster View with Sideways Navigation Buttons */}
                 <div
-                  className="relative bg-[#071018] p-3 sm:p-4 flex items-center justify-center select-none"
+                  className="relative bg-[#F3F1E8] p-3 sm:p-4 flex items-center justify-center select-none"
                   onTouchStart={handleTouchStart}
                   onTouchEnd={handleTouchEnd}
                 >
@@ -425,13 +425,13 @@ export default function RegisterPage({
                         (prev) => (prev - 1 + slides.length) % slides.length
                       )
                     }
-                    className="absolute left-2 sm:left-3 z-10 w-10 h-10 rounded-full bg-[#0C1B26]/90 hover:bg-[#B48B44] text-[#FBFAF5] hover:text-[#0C1B26] border border-[#FBFAF5]/30 hover:border-[#B48B44] flex items-center justify-center transition-all cursor-pointer shadow-xl"
+                    className="absolute left-2 sm:left-3 z-10 w-10 h-10 rounded-full bg-[#FBFAF5]/95 hover:bg-[#165E83] text-[#343434] hover:text-[#FBFAF5] border border-[#343434]/20 hover:border-[#165E83] flex items-center justify-center transition-all cursor-pointer shadow-md"
                     aria-label="Previous page"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
 
-                  <div className="relative w-full aspect-[1080/1350] rounded-sm overflow-hidden border border-[#B48B44]/30 bg-[#18070B]">
+                  <div className="relative w-full aspect-[1080/1350] rounded-sm overflow-hidden border border-[#343434]/15 bg-[#18070B] shadow-sm">
                     {slides.map((slide, idx) => (
                       <img
                         key={slide.imageUrl}
@@ -451,7 +451,7 @@ export default function RegisterPage({
                     onClick={() =>
                       setActiveSlideIndex((prev) => (prev + 1) % slides.length)
                     }
-                    className="absolute right-2 sm:right-3 z-10 w-10 h-10 rounded-full bg-[#0C1B26]/90 hover:bg-[#B48B44] text-[#FBFAF5] hover:text-[#0C1B26] border border-[#FBFAF5]/30 hover:border-[#B48B44] flex items-center justify-center transition-all cursor-pointer shadow-xl"
+                    className="absolute right-2 sm:right-3 z-10 w-10 h-10 rounded-full bg-[#FBFAF5]/95 hover:bg-[#165E83] text-[#343434] hover:text-[#FBFAF5] border border-[#343434]/20 hover:border-[#165E83] flex items-center justify-center transition-all cursor-pointer shadow-md"
                     aria-label="Next page"
                   >
                     <ChevronRight className="w-5 h-5" />
@@ -462,32 +462,32 @@ export default function RegisterPage({
 
             {/* Right Column: Event Framing & Specific Registration Form */}
             <div className="lg:col-span-7 space-y-8">
-              {/* Selected Event Framing (Same standard as Executive Calendar) */}
-              <div className="border-b border-[#FBFAF5]/15 pb-7">
+              {/* Selected Event Framing */}
+              <div className="border-b border-[#343434]/10 pb-7">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                  <div className="text-sm tracking-widest text-[#B48B44] uppercase">
+                  <div className="text-sm tracking-widest text-[#9D2933] uppercase font-medium">
                     {selectedEvent.dateDisplay} — {selectedEvent.city}
                   </div>
-                  <span className="text-xs uppercase tracking-widest border border-[#FBFAF5]/20 px-3 py-1 rounded-sm text-[#FBFAF5]/80">
+                  <span className="text-xs uppercase tracking-widest border border-[#343434]/20 px-3 py-1 rounded-sm text-[#343434]/80">
                     {selectedEvent.type}
                   </span>
                 </div>
 
-                <h1 className="text-3xl md:text-4xl font-serif text-[#FBFAF5] mb-3 leading-tight">
+                <h1 className="text-3xl md:text-4xl font-serif text-[#165E83] mb-3 leading-tight">
                   {selectedEvent.title}
                 </h1>
 
-                <p className="text-base font-light text-[#FBFAF5]/75 leading-relaxed mb-3">
+                <p className="text-base font-light text-[#343434]/75 leading-relaxed mb-3">
                   {selectedEvent.summary}
                 </p>
 
-                <p className="text-sm md:text-base font-light text-[#FBFAF5]/85 leading-relaxed">
+                <p className="text-sm md:text-base font-light text-[#343434]/85 leading-relaxed">
                   {selectedEvent.description}
                 </p>
               </div>
 
-              {/* Dedicated Registration Form Box (Ivory Parchment Standard matching ConfidentialInquiry) */}
-              <div className="bg-[#FBFAF5] text-[#343434] p-7 sm:p-10 rounded-sm shadow-[0_20px_50px_rgba(0,0,0,0.45)] border border-[#B48B44]/35">
+              {/* Dedicated Registration Form (Identical styling to ConfidentialInquiry) */}
+              <div className="pt-2">
                 {submitted ? (
                   <div className="bg-[#165E83]/5 border border-[#165E83]/20 p-8 rounded-sm text-left space-y-4">
                     <div className="flex items-center gap-3 text-[#165E83]">
@@ -713,21 +713,56 @@ export default function RegisterPage({
                       </label>
                     </div>
 
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="group flex items-center justify-center gap-4 border border-[#165E83] text-[#165E83] bg-transparent hover:bg-[#165E83] hover:text-[#FBFAF5] px-8 py-4 text-xs font-sans tracking-widest uppercase transition-all duration-500 w-full md:w-auto rounded-none cursor-pointer font-medium disabled:opacity-50"
-                    >
-                      {isSubmitting
-                        ? isFr
-                          ? 'Transmission en cours...'
-                          : 'Sending...'
-                        : i18nForm.labels.submitButton}
-                    </button>
+                    <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="group flex items-center justify-center gap-4 border border-[#165E83] text-[#165E83] bg-transparent hover:bg-[#165E83] hover:text-[#FBFAF5] px-8 py-4 text-xs font-sans tracking-widest uppercase transition-all duration-500 w-full sm:w-auto rounded-none cursor-pointer font-medium disabled:opacity-50"
+                      >
+                        {isSubmitting
+                          ? isFr
+                            ? 'Transmission en cours...'
+                            : 'Sending...'
+                          : i18nForm.labels.submitButton}
+                      </button>
+
+                      <a
+                        href="/#events"
+                        onClick={(e) => {
+                          if (onNavigateHome) {
+                            e.preventDefault();
+                            onNavigateHome('#events');
+                          }
+                        }}
+                        className="inline-flex items-center justify-center gap-2 border border-[#343434]/25 text-[#343434]/80 hover:border-[#9D2933] hover:text-[#9D2933] px-6 py-4 text-xs font-sans tracking-widest uppercase transition-all duration-300 w-full sm:w-auto cursor-pointer"
+                      >
+                        <span>
+                          {isFr ? '← Retour aux événements' : '← Back to Events'}
+                        </span>
+                      </a>
+                    </div>
                   </form>
                 )}
               </div>
             </div>
+          </div>
+
+          {/* Bottom Back Button */}
+          <div className="mt-14 pt-8 border-t border-[#343434]/10 flex justify-start">
+            <a
+              href="/#events"
+              onClick={(e) => {
+                if (onNavigateHome) {
+                  e.preventDefault();
+                  onNavigateHome('#events');
+                }
+              }}
+              className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-widest text-[#165E83] hover:text-[#9D2933] transition-colors duration-300 cursor-pointer"
+            >
+              <span>
+                {isFr ? '← Retour au site principal' : '← Back to Main Site'}
+              </span>
+            </a>
           </div>
         </div>
       </section>
