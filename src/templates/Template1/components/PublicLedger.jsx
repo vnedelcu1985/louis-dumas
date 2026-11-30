@@ -1,16 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import {
-  Calendar,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  FileText,
-  X,
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { Calendar, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import FadeInSection from '../../../components/common/FadeInSection';
-import { events, forumBrochure } from '../../../data/content';
-import { eventsFr, calendarI18nFr, forumBrochureFr } from '../../../data/contentFr';
+import { events } from '../../../data/content';
+import { eventsFr, calendarI18nFr } from '../../../data/contentFr';
 
 const defaultMonthNamesEn = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -37,105 +29,16 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
         nextMonth: 'Next month',
         registerButton: 'Register',
         registerForEvent: 'Register for this Event',
-        viewPoster: 'View the poster',
-        downloadPdf: 'Download the PDF',
-        openPdf: 'Open PDF',
-        whenLabel: 'When',
-        whereLabel: 'Where',
-        seatsLabel: 'Seats',
-        hostedByLabel: 'Hosted by',
-        pageLabel: 'Page',
-        closeModal: 'Close preview',
       };
 
-  // Text & UI content always stays consistent with the website's active language (EN or FR)
-  const siteBrochureText = lang === 'fr' ? forumBrochureFr : forumBrochure;
-
-  // PDF file & poster images are strictly tied to the cohort:
-  // English Cohort -> English PDF on both EN & FR site
-  // French Cohort -> French PDF on both EN & FR site
-  const getCohortPdfBrochure = (event) => {
-    if (!event) return siteBrochureText;
-    const isFrenchCohort = event.cohortLang === 'fr' || event.id === 3;
-    return isFrenchCohort ? forumBrochureFr : forumBrochure;
-  };
-
-  // Modal state for viewing the 3-page poster carousel & readable content
-  const [activeModalEventId, setActiveModalEventId] = useState(null);
-  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-  const touchStartX = useRef(null);
-
-  const activeModalEvent =
-    activeModalEventId !== null
-      ? currentEvents.find((e) => e.id === activeModalEventId) || null
-      : null;
-
-  const modalPdfBrochure = getCohortPdfBrochure(activeModalEvent);
-  const modalImageSlides = modalPdfBrochure.slides || [];
-
-  const openPosterModal = (event, initialSlide = 0) => {
-    setActiveModalEventId(event.id);
-    setActiveSlideIndex(initialSlide);
-  };
-
-  const closePosterModal = () => {
-    setActiveModalEventId(null);
-  };
-
   const handleRegister = (event) => {
-    if (activeModalEventId !== null) {
-      setActiveModalEventId(null);
-    }
     if (typeof onRegisterEvent === 'function') {
       onRegisterEvent(event);
     } else if (typeof window !== 'undefined') {
-      window.dispatchEvent(
-        new CustomEvent('ld:register-event', {
-          detail: { event, lang },
-        })
-      );
+      const targetUrl = event?.slug ? `/register/${event.slug}` : '/register';
+      window.history.pushState({ slug: event?.slug }, '', targetUrl);
+      window.dispatchEvent(new PopStateEvent('popstate'));
     }
-  };
-
-  // Keyboard navigation & body scroll lock when modal is open
-  useEffect(() => {
-    if (!activeModalEvent) return;
-
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        closePosterModal();
-      } else if (e.key === 'ArrowRight') {
-        setActiveSlideIndex((prev) => (prev + 1) % modalImageSlides.length);
-      } else if (e.key === 'ArrowLeft') {
-        setActiveSlideIndex((prev) => (prev - 1 + modalImageSlides.length) % modalImageSlides.length);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [activeModalEvent, modalImageSlides.length]);
-
-  const handleModalTouchStart = (e) => {
-    if (e.touches && e.touches.length > 0) {
-      touchStartX.current = e.touches[0].clientX;
-    }
-  };
-
-  const handleModalTouchEnd = (e) => {
-    if (touchStartX.current === null || !e.changedTouches || e.changedTouches.length === 0) return;
-    const diff = touchStartX.current - e.changedTouches[0].clientX;
-    if (diff > 40) {
-      setActiveSlideIndex((prev) => (prev + 1) % modalImageSlides.length);
-    } else if (diff < -40) {
-      setActiveSlideIndex((prev) => (prev - 1 + modalImageSlides.length) % modalImageSlides.length);
-    }
-    touchStartX.current = null;
   };
 
   const monthNames = i18n.monthNames;
@@ -161,12 +64,14 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
 
   const [currentMonthIndex, setCurrentMonthIndex] = useState(0);
   const currentMonthDate = availableMonths[currentMonthIndex] || availableMonths[0];
+  const [expandedEventId, setExpandedEventId] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null);
 
   const nextMonth = () => {
     if (currentMonthIndex < availableMonths.length - 1) {
       setCurrentMonthIndex((prev) => prev + 1);
       setSelectedDate(null);
+      setExpandedEventId(null);
     }
   };
 
@@ -174,6 +79,7 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
     if (currentMonthIndex > 0) {
       setCurrentMonthIndex((prev) => prev - 1);
       setSelectedDate(null);
+      setExpandedEventId(null);
     }
   };
 
@@ -222,8 +128,13 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
 
     if (selectedDate && selectedDate.getTime() === dateObj.getTime()) {
       setSelectedDate(null);
+      setExpandedEventId(null);
     } else {
       setSelectedDate(dateObj);
+      const dayEvents = getEventsForDate(day);
+      if (dayEvents.length > 0) {
+        setExpandedEventId(dayEvents[0].id);
+      }
     }
   };
 
@@ -256,7 +167,7 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
 
   return (
     <section id="events" className="bg-[#0C1B26] py-32 px-6 md:px-16 text-[#FBFAF5]">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-5xl mx-auto">
         <FadeInSection>
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-4">
             <div>
@@ -277,9 +188,9 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
             )}
           </div>
 
-          <div className="flex flex-col lg:flex-row gap-12 lg:gap-14 items-start">
+          <div className="flex flex-col md:flex-row gap-12 lg:gap-16 items-start">
             {/* The Diplomatic Calendar Module */}
-            <div className="w-full md:w-8/12 lg:w-4/12 bg-gradient-to-b from-[#0F2231] to-[#0A1620] p-7 md:p-8 border border-[#B48B44]/35 self-start rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.45)] relative overflow-hidden backdrop-blur-sm shrink-0">
+            <div className="w-full md:w-5/12 lg:w-4/12 bg-gradient-to-b from-[#0F2231] to-[#0A1620] p-7 md:p-8 border border-[#B48B44]/35 self-start rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.45)] relative overflow-hidden backdrop-blur-sm">
               {/* Subtle ambient gold radial glow */}
               <div className="absolute top-0 right-0 w-48 h-48 bg-[radial-gradient(circle_at_top_right,rgba(180,139,68,0.15),transparent_70%)] pointer-events-none" />
 
@@ -391,11 +302,11 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
               </div>
             </div>
 
-            {/* The Event List with Vertical Timeline Track */}
+            {/* The Event List with Vertical Timeline Track: capped at 3 events with its own scroll down when >3 events */}
             <div
-              className={`w-full lg:w-8/12 relative ${
+              className={`w-full md:w-7/12 lg:w-8/12 relative ${
                 filteredEvents.length > 3
-                  ? 'max-h-[750px] overflow-y-auto pr-2 sm:pr-3 [scrollbar-width:thin] [scrollbar-color:rgba(180,139,68,0.4)_rgba(251,250,245,0.05)] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-[#FBFAF5]/5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#B48B44]/40 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#B48B44]/70'
+                  ? 'max-h-[600px] overflow-y-auto pr-2 sm:pr-3 [scrollbar-width:thin] [scrollbar-color:rgba(180,139,68,0.4)_rgba(251,250,245,0.05)] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-[#FBFAF5]/5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#B48B44]/40 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#B48B44]/70'
                   : ''
               }`}
             >
@@ -407,12 +318,12 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
 
               <div>
                 {filteredEvents.map((event, idx) => {
-                  // Cohort-specific PDF & Poster (English PDF for English Cohort, French PDF for French Cohort)
-                  const eventPdfBrochure = getCohortPdfBrochure(event);
+                  const isExpanded = expandedEventId === event.id;
+                  const registerHref = event.slug ? `/register/${event.slug}` : '/register';
 
                   return (
                     <React.Fragment key={event.id}>
-                      {/* Divider line begins where the content begins */}
+                      {/* Divider line begins where the words begin (ml-11 sm:ml-12), never intersecting the red timeline line */}
                       {idx > 0 && (
                         <div
                           className="border-t border-[#FBFAF5]/10 ml-11 sm:ml-12"
@@ -420,15 +331,20 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
                         />
                       )}
                       <div
-                        onClick={() => openPosterModal(event, 0)}
+                        onClick={() =>
+                          setExpandedEventId(expandedEventId === event.id ? null : event.id)
+                        }
                         className="group cursor-pointer py-8 pl-11 sm:pl-12 relative transition-colors duration-500"
                       >
-                        {/* Top Date & Location Row + Website-Consistent Action Buttons */}
-                        <div className="flex flex-col md:flex-row justify-between md:items-center mb-5 gap-3">
-                          <div className="text-sm tracking-widest text-[#B48B44] uppercase relative flex items-center">
-                            {/* Circular Hollow Node Marker on Timeline */}
+                        <div className="flex flex-col md:flex-row justify-between md:items-center mb-4 gap-2">
+                          <div className="text-sm tracking-widest text-[#B48B44] uppercase mb-2 md:mb-0 relative flex items-center">
+                            {/* Circular Hollow Node Marker on Line (Red by default, Yellow/Gold when highlighted) */}
                             <div
-                              className="absolute -left-[26px] sm:-left-[30px] top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#0C1B26] border-2 border-[#9D2933] shadow-[0_0_8px_rgba(157,41,51,0.4)] group-hover:border-[#B48B44] group-hover:shadow-[0_0_12px_rgba(180,139,68,0.7)] group-hover:scale-125 transition-all duration-300 pointer-events-none"
+                              className={`absolute -left-[26px] sm:-left-[30px] top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#0C1B26] border-2 transition-all duration-300 pointer-events-none ${
+                                isExpanded
+                                  ? 'border-[#B48B44] shadow-[0_0_12px_rgba(180,139,68,0.7)] scale-125'
+                                  : 'border-[#9D2933] shadow-[0_0_8px_rgba(157,41,51,0.4)] group-hover:border-[#B48B44] group-hover:shadow-[0_0_12px_rgba(180,139,68,0.7)] group-hover:scale-125'
+                              }`}
                               aria-hidden="true"
                             />
                             <span>
@@ -437,14 +353,14 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
                               — {event.city}
                             </span>
                           </div>
-
-                          <div className="flex flex-wrap items-center gap-2.5">
+                          <div className="flex items-center gap-2.5">
                             <span className="text-xs uppercase tracking-widest border border-[#FBFAF5]/20 px-3 py-1 group-hover:border-[#B48B44] transition-colors duration-500 inline-block w-max rounded-sm text-[#FBFAF5]/80">
                               {event.type}
                             </span>
-                            <button
-                              type="button"
+                            <a
+                              href={registerHref}
                               onClick={(e) => {
+                                e.preventDefault();
                                 e.stopPropagation();
                                 handleRegister(event);
                               }}
@@ -453,70 +369,42 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
                             >
                               <span>{i18n.registerButton || (lang === 'fr' ? "S'inscrire" : 'Register')}</span>
                               <span className="transition-transform duration-300 group-hover/btn:translate-x-0.5">→</span>
-                            </button>
+                            </a>
                           </div>
                         </div>
 
-                        {/* Event Body: Cohort Poster Thumbnail + Website Event Text & Buttons */}
-                        <div className="flex flex-col sm:flex-row gap-6 items-start">
-                          {/* Poster Thumbnail Preview (Matches Cohort Language: EN PDF for English Cohort, FR PDF for French Cohort) */}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              openPosterModal(event, 0);
-                            }}
-                            className="group/thumb relative w-36 sm:w-32 md:w-36 aspect-[1080/1350] rounded-sm overflow-hidden border border-[#B48B44]/35 group-hover:border-[#B48B44] shadow-[0_14px_34px_rgba(0,0,0,0.5)] shrink-0 bg-[#18070B] text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#B48B44]"
-                            aria-label={`${i18n.viewPoster} — ${event.title}`}
-                          >
-                            <img
-                              src={eventPdfBrochure.thumbnailUrl}
-                              alt={`${event.title} — ${i18n.viewPoster}`}
-                              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover/thumb:scale-105"
-                              loading="lazy"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent opacity-90 group-hover/thumb:opacity-75 transition-opacity duration-300" />
+                        <div className="text-2xl md:text-3xl font-serif mb-2 text-[#FBFAF5] group-hover:text-[#B48B44] transition-colors duration-500 flex justify-between items-center">
+                          {event.title}
+                          <ChevronDown
+                            className={`w-5 h-5 text-[#FBFAF5]/30 transition-transform duration-700 ${
+                              expandedEventId === event.id ? 'rotate-180 text-[#9D2933]' : ''
+                            }`}
+                          />
+                        </div>
+                        <div className="text-base font-light text-[#FBFAF5]/70 leading-relaxed">{event.summary}</div>
 
-                            <span className="absolute bottom-2 left-2 right-2 inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#0C1B26]/90 group-hover/thumb:bg-[#B48B44] text-[#FBFAF5] group-hover/thumb:text-[#0C1B26] border border-[#FBFAF5]/25 group-hover/thumb:border-[#B48B44] text-[0.6rem] font-medium tracking-widest uppercase transition-all duration-300 shadow-md">
-                              <FileText className="w-3 h-3 shrink-0" />
-                              <span>{i18n.viewPoster}</span>
-                            </span>
-                          </button>
-
-                          {/* Event Copy & Actions (Matches Website Language & Button Styling) */}
-                          <div className="flex-1 min-w-0">
-                            <h3 className="text-2xl md:text-3xl font-serif mb-2 text-[#FBFAF5] group-hover:text-[#B48B44] transition-colors duration-500">
-                              {event.title}
-                            </h3>
-                            <p className="text-base font-light text-[#FBFAF5]/70 leading-relaxed mb-3">
-                              {event.summary}
-                            </p>
-                            <p className="text-sm md:text-base font-light text-[#FBFAF5]/85 leading-relaxed mb-5">
-                              {event.description}
-                            </p>
-
-                            {/* Action Buttons Consistent with Website Design (rounded-sm, uppercase tracking-widest) */}
-                            <div className="pt-4 border-t border-[#FBFAF5]/10 flex flex-wrap items-center gap-3">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openPosterModal(event, 0);
-                                }}
-                                className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs uppercase tracking-widest border border-[#FBFAF5]/25 hover:border-[#B48B44] text-[#FBFAF5]/90 hover:text-[#B48B44] rounded-sm transition-all duration-300 cursor-pointer"
-                              >
-                                <FileText className="w-3.5 h-3.5" />
-                                <span>{i18n.viewPoster}</span>
-                              </button>
-
+                        {/* Expandable Details */}
+                        <div
+                          className={`overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] ${
+                            expandedEventId === event.id
+                              ? 'max-h-[500px] opacity-100 mt-6'
+                              : 'max-h-0 opacity-0 mt-0'
+                          }`}
+                        >
+                          <div className="pt-6 border-t border-[#FBFAF5]/10 text-base md:text-lg font-light text-[#FBFAF5]/85 leading-relaxed bg-[#FBFAF5]/5 p-6 border-l-2 border-l-[#9D2933] rounded-sm">
+                            <p>{event.description}</p>
+                            <div className="mt-5 pt-4 border-t border-[#FBFAF5]/10 flex justify-end">
                               <a
-                                href={eventPdfBrochure.pdfUrl}
-                                download={eventPdfBrochure.pdfFileName}
-                                onClick={(e) => e.stopPropagation()}
-                                className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs uppercase tracking-widest border border-[#FBFAF5]/25 hover:border-[#B48B44] text-[#B48B44] hover:text-[#FBFAF5] rounded-sm transition-all duration-300"
+                                href={registerHref}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  handleRegister(event);
+                                }}
+                                className="group/btn inline-flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest bg-[#B48B44] hover:bg-[#FBFAF5] text-[#0C1B26] font-medium rounded-sm transition-all duration-300 cursor-pointer shadow-md"
                               >
-                                <Download className="w-3.5 h-3.5" />
-                                <span>{i18n.downloadPdf}</span>
+                                <span>{i18n.registerForEvent || (lang === 'fr' ? "S'inscrire à cet événement" : 'Register for this Event')}</span>
+                                <span className="transition-transform duration-300 group-hover/btn:translate-x-0.5">→</span>
                               </a>
                             </div>
                           </div>
@@ -536,113 +424,6 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
           </div>
         </FadeInSection>
       </div>
-
-      {/* Interactive Poster Carousel Modal — Clean Image View + Top Buttons + Side Arrows Only */}
-      {activeModalEvent &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[100] bg-[#060E14]/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
-            onClick={closePosterModal}
-            role="dialog"
-            aria-modal="true"
-            aria-label={activeModalEvent.title}
-          >
-            <div
-              className="relative w-full max-w-2xl bg-gradient-to-b from-[#0F2231] to-[#0A1620] border border-[#B48B44]/40 rounded-sm shadow-[0_30px_90px_rgba(0,0,0,0.8)] text-[#FBFAF5] overflow-hidden flex flex-col max-h-[95vh]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Modal Top Header Bar: Title + Download PDF + Register + Close */}
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-[#FBFAF5]/10 bg-[#0A1620]/95 shrink-0">
-                <h4 className="text-sm sm:text-base md:text-lg font-serif text-[#FBFAF5] truncate max-w-full sm:max-w-[45%]">
-                  {activeModalEvent.title}
-                </h4>
-
-                <div className="flex items-center gap-2 sm:gap-2.5 ml-auto">
-                  {/* Download PDF button (English PDF for English Cohort, French PDF for French Cohort) */}
-                  <a
-                    href={modalPdfBrochure.pdfUrl}
-                    download={modalPdfBrochure.pdfFileName}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-[#FBFAF5]/25 hover:border-[#B48B44] text-[0.68rem] sm:text-xs uppercase tracking-widest text-[#FBFAF5]/90 hover:text-[#B48B44] transition-colors"
-                  >
-                    <Download className="w-3.5 h-3.5 shrink-0" />
-                    <span>{i18n.downloadPdf}</span>
-                  </a>
-
-                  {/* Register CTA inside Header */}
-                  <button
-                    type="button"
-                    onClick={() => handleRegister(activeModalEvent)}
-                    className="group/btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-[#B48B44] hover:bg-[#FBFAF5] text-[#0C1B26] text-[0.68rem] sm:text-xs uppercase tracking-widest font-medium transition-colors cursor-pointer shadow-sm"
-                  >
-                    <span>{i18n.registerButton}</span>
-                    <span className="transition-transform duration-300 group-hover/btn:translate-x-0.5">→</span>
-                  </button>
-
-                  {/* Close Button */}
-                  <button
-                    type="button"
-                    onClick={closePosterModal}
-                    className="w-8 h-8 rounded-sm border border-[#FBFAF5]/20 hover:border-[#B48B44] text-[#FBFAF5]/70 hover:text-[#FBFAF5] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                    aria-label={i18n.closeModal}
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Main Poster View with Sideways Navigation Buttons Only */}
-              <div
-                className="relative bg-[#071018] p-3 sm:p-6 flex items-center justify-center select-none flex-1 min-h-0"
-                onTouchStart={handleModalTouchStart}
-                onTouchEnd={handleModalTouchEnd}
-              >
-                {/* Left Sideways Button */}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveSlideIndex(
-                      (prev) => (prev - 1 + modalImageSlides.length) % modalImageSlides.length
-                    )
-                  }
-                  className="absolute left-2 sm:left-4 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0C1B26]/90 hover:bg-[#B48B44] text-[#FBFAF5] hover:text-[#0C1B26] border border-[#FBFAF5]/30 hover:border-[#B48B44] flex items-center justify-center transition-all cursor-pointer shadow-xl"
-                  aria-label="Previous page"
-                >
-                  <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
-                </button>
-
-                {/* Fixed-Size Poster Image Frame (All 3 pages preloaded & stacked so size never changes) */}
-                <div className="relative w-full max-w-[520px] max-h-[78vh] aspect-[1080/1350] rounded-sm overflow-hidden border border-[#B48B44]/35 shadow-[0_20px_50px_rgba(0,0,0,0.7)] bg-[#2A0B12] mx-auto">
-                  {modalImageSlides.map((slide, idx) => (
-                    <img
-                      key={slide.imageUrl}
-                      src={slide.imageUrl}
-                      alt={`${activeModalEvent.title} — ${idx + 1}`}
-                      className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-300 ${
-                        activeSlideIndex === idx
-                          ? 'opacity-100 z-[2]'
-                          : 'opacity-0 z-[1] pointer-events-none'
-                      }`}
-                    />
-                  ))}
-                </div>
-
-                {/* Right Sideways Button */}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveSlideIndex((prev) => (prev + 1) % modalImageSlides.length)
-                  }
-                  className="absolute right-2 sm:right-4 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0C1B26]/90 hover:bg-[#B48B44] text-[#FBFAF5] hover:text-[#0C1B26] border border-[#FBFAF5]/30 hover:border-[#B48B44] flex items-center justify-center transition-all cursor-pointer shadow-xl"
-                  aria-label="Next page"
-                >
-                  <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
-                </button>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
     </section>
   );
 }

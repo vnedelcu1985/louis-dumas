@@ -55,21 +55,31 @@ function smoothScrollTo(targetY, duration = 1800) {
  * split lead-title section with slow parallax transition scroll,
  * unified full-page expansion, and bilingual Canadian English & French support.
  */
-export default function Home() {
+export default function Home({
+  lang: externalLang,
+  onSetLang: externalOnSetLang,
+  onNavigateRegister,
+}) {
   const [hasPeeked, setHasPeeked] = useState(false);
   const [peekAnimationDone, setPeekAnimationDone] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isDismissingPeek, setIsDismissingPeek] = useState(false);
   const [isPeekDismissed, setIsPeekDismissed] = useState(false);
-  const [lang, setLang] = useState(() => {
+  const [internalLang, setInternalLang] = useState(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('ld_lang') || 'en';
     }
     return 'en';
   });
 
+  const lang = externalLang || internalLang;
+
   const handleSetLang = (newLang) => {
-    setLang(newLang);
+    if (externalOnSetLang) {
+      externalOnSetLang(newLang);
+      return;
+    }
+    setInternalLang(newLang);
     if (typeof window !== 'undefined') {
       localStorage.setItem('ld_lang', newLang);
       document.documentElement.lang = newLang;
@@ -278,47 +288,21 @@ export default function Home() {
     }
   };
 
-  const [prefillInquiry, setPrefillInquiry] = useState(null);
+  const [prefillInquiry] = useState(null);
 
   const handleRegisterEvent = useCallback((event) => {
-    const isFr = lang === 'fr';
-    const requestType = isFr ? 'Conférences et forums' : 'Keynotes & Forums';
-
-    let message;
-    if (isFr) {
-      if (event.title.toLowerCase().startsWith('forum')) {
-        message = `Je souhaite m'inscrire au ${event.title}.`;
-      } else {
-        message = `Je souhaite m'inscrire à l'événement : ${event.title}.`;
-      }
-    } else {
-      message = `I would like to register for ${event.title}.`;
+    if (typeof onNavigateRegister === 'function') {
+      onNavigateRegister(event);
+      return;
     }
-
-    setPrefillInquiry({
-      eventId: event.id,
-      requestType,
-      mandateText: message,
-      timestamp: Date.now(),
-    });
-
-    setIsExpanded(true);
-
-    const inquiryEl = document.getElementById('inquiry');
-    if (inquiryEl) {
-      const header = document.querySelector('header');
-      const headerH = header ? header.offsetHeight : 70;
-      const targetY = inquiryEl.getBoundingClientRect().top + window.scrollY - (headerH + 20);
-      smoothScrollTo(Math.max(0, targetY), 900);
-
-      setTimeout(() => {
-        const nameInput = document.getElementById('t1-name');
-        if (nameInput) {
-          nameInput.focus();
-        }
-      }, 950);
+    if (typeof window !== 'undefined') {
+      const slug = event?.slug || '';
+      const targetUrl = slug ? `/register/${slug}` : '/register';
+      window.history.pushState({ slug }, '', targetUrl);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      window.scrollTo(0, 0);
     }
-  }, [lang]);
+  }, [onNavigateRegister]);
 
   useEffect(() => {
     const onCustomRegister = (e) => {

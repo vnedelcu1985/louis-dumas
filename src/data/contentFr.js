@@ -228,9 +228,85 @@ export const forumBrochureFr = {
   ],
 };
 
+export const forumBrochureMontrealFr = {
+  eyebrow: "FORUMS ÉTHIQUE ET LEADERSHIP",
+  subEyebrow: "MONTRÉAL · 2027 · HUIT PLACES",
+  pdfUrl: "/documents/forums-ethique-et-leadership-montreal-2027-fr.pdf",
+  pdfFileName: "Louis-Dumas-Forums-Ethique-et-Leadership-Montreal-2027-FR.pdf",
+  thumbnailUrl: "/images/forums/forum-montreal-2027-fr-page-1.jpg",
+  venue: "Montréal",
+  seats: "Huit",
+  seatsDetail: "Huit places par cohorte",
+  slides: [
+    {
+      page: 1,
+      numeral: "01",
+      pillar: "MONTRÉAL",
+      imageUrl: "/images/forums/forum-montreal-2027-fr-page-1.jpg",
+    },
+    {
+      page: 2,
+      numeral: "02",
+      pillar: "DISCERNEMENT",
+      imageUrl: "/images/forums/forum-montreal-2027-fr-page-2.jpg",
+    },
+    {
+      page: 3,
+      numeral: "03",
+      pillar: "CLARTÉ",
+      imageUrl: "/images/forums/forum-montreal-2027-fr-page-3.jpg",
+    },
+    {
+      page: 4,
+      numeral: "04",
+      pillar: "COURAGE",
+      imageUrl: "/images/forums/forum-montreal-2027-fr-page-4.jpg",
+    },
+  ],
+};
+
+export const forumBrochureQuebecFr = {
+  eyebrow: "FORUMS ÉTHIQUE ET LEADERSHIP",
+  subEyebrow: "QUÉBEC · 2027 · HUIT PLACES",
+  pdfUrl: "/documents/forums-ethique-et-leadership-quebec-2027-fr.pdf",
+  pdfFileName: "Louis-Dumas-Forums-Ethique-et-Leadership-Quebec-2027-FR.pdf",
+  thumbnailUrl: "/images/forums/forum-quebec-2027-fr-page-1.jpg",
+  venue: "Québec",
+  seats: "Huit",
+  seatsDetail: "Huit places par cohorte",
+  slides: [
+    {
+      page: 1,
+      numeral: "01",
+      pillar: "QUÉBEC",
+      imageUrl: "/images/forums/forum-quebec-2027-fr-page-1.jpg",
+    },
+    {
+      page: 2,
+      numeral: "02",
+      pillar: "DISCERNEMENT",
+      imageUrl: "/images/forums/forum-quebec-2027-fr-page-2.jpg",
+    },
+    {
+      page: 3,
+      numeral: "03",
+      pillar: "CLARTÉ",
+      imageUrl: "/images/forums/forum-quebec-2027-fr-page-3.jpg",
+    },
+    {
+      page: 4,
+      numeral: "04",
+      pillar: "COURAGE",
+      imageUrl: "/images/forums/forum-quebec-2027-fr-page-4.jpg",
+    },
+  ],
+};
+
 export const eventsFr = [
   {
     id: 2,
+    slug: "ottawa-en",
+    cityShort: "Ottawa",
     date: new Date(2027, 0, 11),
     endDate: new Date(2027, 0, 12),
     dateDisplay: "11-12 janv. 2027",
@@ -238,6 +314,7 @@ export const eventsFr = [
     venue: "Alt Hotel Ottawa",
     seats: "Huit",
     cohortLang: "en",
+    brochureKey: "ottawa-en",
     title: "Forum Éthique et Leadership — Cohorte anglophone",
     subtitle: "Lorsque la pression monte, qu’est-ce qui guide votre discernement ?",
     summary:
@@ -249,6 +326,8 @@ export const eventsFr = [
   },
   {
     id: 3,
+    slug: "ottawa-fr",
+    cityShort: "Ottawa",
     date: new Date(2027, 0, 14),
     endDate: new Date(2027, 0, 15),
     dateDisplay: "14-15 janv. 2027",
@@ -256,10 +335,53 @@ export const eventsFr = [
     venue: "Alt Hotel Ottawa",
     seats: "Huit",
     cohortLang: "fr",
+    brochureKey: "ottawa-fr",
     title: "Forum Éthique et Leadership — Cohorte francophone",
     subtitle: "Lorsque la pression monte, qu’est-ce qui guide votre discernement ?",
     summary:
       "Français — 14-15 janvier 2027 pour leaders et leaders de la relève des secteurs public et privé.",
+    description:
+      "Ces forums s'adressent aux leaders et aux leaders de la relève qui souhaitent aller au-delà des cadres théoriques et du management traditionnel — pour examiner comment ils prennent réellement leurs décisions sous pression, et comment instaurer les conditions permettant aux autres d'en faire autant.",
+    type: "Forum de direction",
+    badge: "Cohorte francophone",
+  },
+  {
+    id: 4,
+    slug: "montreal",
+    cityShort: "Montréal",
+    date: new Date(2027, 1, 2),
+    endDate: new Date(2027, 1, 3),
+    dateDisplay: "2-3 févr. 2027",
+    city: "Montréal, Québec / En personne",
+    venue: "Montréal",
+    seats: "Huit",
+    cohortLang: "fr",
+    brochureKey: "montreal-fr",
+    title: "Forum Éthique et Leadership — Cohorte francophone",
+    subtitle: "Lorsque la pression monte, qu’est-ce qui guide votre discernement ?",
+    summary:
+      "Français — 2-3 février 2027 pour leaders et leaders de la relève des secteurs public et privé.",
+    description:
+      "Ces forums s'adressent aux leaders et aux leaders de la relève qui souhaitent aller au-delà des cadres théoriques et du management traditionnel — pour examiner comment ils prennent réellement leurs décisions sous pression, et comment instaurer les conditions permettant aux autres d'en faire autant.",
+    type: "Forum de direction",
+    badge: "Cohorte francophone",
+  },
+  {
+    id: 5,
+    slug: "quebec",
+    cityShort: "Québec",
+    date: new Date(2027, 1, 17),
+    endDate: new Date(2027, 1, 18),
+    dateDisplay: "17-18 févr. 2027",
+    city: "Québec, Québec / En personne",
+    venue: "Québec",
+    seats: "Huit",
+    cohortLang: "fr",
+    brochureKey: "quebec-fr",
+    title: "Forum Éthique et Leadership — Cohorte francophone",
+    subtitle: "Lorsque la pression monte, qu’est-ce qui guide votre discernement ?",
+    summary:
+      "Français — 17-18 février 2027 pour leaders et leaders de la relève des secteurs public et privé.",
     description:
       "Ces forums s'adressent aux leaders et aux leaders de la relève qui souhaitent aller au-delà des cadres théoriques et du management traditionnel — pour examiner comment ils prennent réellement leurs décisions sous pression, et comment instaurer les conditions permettant aux autres d'en faire autant.",
     type: "Forum de direction",
