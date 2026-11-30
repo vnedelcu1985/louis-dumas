@@ -2,23 +2,37 @@ import React, { useEffect, useState } from 'react';
 import { brand, navLinks } from '../../../data/content';
 import { brandFr, navLinksFr } from '../../../data/contentFr';
 
-export default function Navigation({ lang = 'en', onSetLang }) {
+export default function Navigation({
+  lang = 'en',
+  onSetLang,
+  alwaysVisible = false,
+  onNavigateLink,
+}) {
   const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
+    if (alwaysVisible) return;
     const handleScroll = () => {
       setScrollY(window.scrollY);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [alwaysVisible]);
 
-  const navOpacity = Math.min(scrollY / 300, 1);
-  const navTranslateY = Math.max(20 - scrollY / 15, 0);
-  const isScrolledPast = scrollY > 400;
+  const navOpacity = alwaysVisible ? 1 : Math.min(scrollY / 300, 1);
+  const navTranslateY = alwaysVisible ? 0 : Math.max(20 - scrollY / 15, 0);
+  const isScrolledPast = alwaysVisible || scrollY > 400;
+  const isInteractive = alwaysVisible || scrollY > 80;
 
   const currentBrand = lang === 'fr' ? brandFr : brand;
   const currentNavLinks = lang === 'fr' ? navLinksFr : navLinks;
+
+  const handleLinkClick = (e, href) => {
+    if (onNavigateLink) {
+      e.preventDefault();
+      onNavigateLink(href === '#top' ? '' : href);
+    }
+  };
 
   return (
     <header
@@ -30,14 +44,15 @@ export default function Navigation({ lang = 'en', onSetLang }) {
       }}
       aria-label="Primary Navigation"
     >
-      {/* Brand Monogram & Eyebrow: Fades in gracefully as visitor scrolls */}
+      {/* Brand Monogram & Eyebrow */}
       <a
-        href="#top"
+        href={onNavigateLink ? '/' : '#top'}
+        onClick={(e) => handleLinkClick(e, '#top')}
         className="group text-left cursor-pointer transition-all duration-500"
         style={{
           opacity: navOpacity,
           transform: `translateY(${navTranslateY}px)`,
-          pointerEvents: scrollY > 80 ? 'auto' : 'none',
+          pointerEvents: isInteractive ? 'auto' : 'none',
         }}
       >
         <div className="text-xl md:text-2xl font-serif tracking-widest text-[#165E83] group-hover:text-[#9D2933] transition-colors duration-500">
@@ -55,13 +70,14 @@ export default function Navigation({ lang = 'en', onSetLang }) {
           style={{
             opacity: navOpacity,
             transform: `translateY(${navTranslateY}px)`,
-            pointerEvents: scrollY > 80 ? 'auto' : 'none',
+            pointerEvents: isInteractive ? 'auto' : 'none',
           }}
         >
           {currentNavLinks.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={onNavigateLink ? `/${link.href}` : link.href}
+              onClick={(e) => handleLinkClick(e, link.href)}
               className="hover:text-[#9D2933] transition-colors duration-500 font-light"
             >
               {link.label}

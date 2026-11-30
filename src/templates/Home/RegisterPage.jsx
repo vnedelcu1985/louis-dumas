@@ -6,9 +6,9 @@ import {
   Check,
   CheckCircle2,
 } from 'lucide-react';
+import Navigation from './components/Navigation';
 import Footer from './components/Footer';
 import {
-  brand,
   contactDetails,
   events,
   forumBrochure,
@@ -16,7 +16,6 @@ import {
   forumBrochureQuebec,
 } from '../../data/content';
 import {
-  brandFr,
   eventsFr,
   inquiryFr,
   calendarI18nFr,
@@ -67,7 +66,6 @@ export default function RegisterPage({
   onNavigateHome,
 }) {
   const isFr = lang === 'fr';
-  const currentBrand = isFr ? brandFr : brand;
   const currentEvents = isFr ? eventsFr : events;
 
   // Match initial event from URL slug or query param (?event=...)
@@ -347,81 +345,16 @@ export default function RegisterPage({
 
   return (
     <div className="font-sans antialiased text-[#343434] bg-[#FBFAF5] selection:bg-[#9D2933] selection:text-[#FBFAF5] min-h-screen flex flex-col">
-      {/* Top Diplomatic Header Bar */}
-      <header className="sticky top-0 z-50 bg-[#0C1B26]/95 backdrop-blur-md text-[#FBFAF5] py-4 px-6 md:px-16 border-b border-[#B48B44]/25">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-          <a
-            href="/"
-            onClick={(e) => {
-              if (onNavigateHome) {
-                e.preventDefault();
-                onNavigateHome();
-              }
-            }}
-            className="flex items-center space-x-3 group cursor-pointer"
-          >
-            <div className="w-8 h-8 rounded-full flex items-center justify-center font-serif text-sm tracking-widest border border-[#B48B44] text-[#FBFAF5] transition-colors duration-300 group-hover:bg-[#B48B44] group-hover:text-[#0C1B26]">
-              {currentBrand.monogram}
-            </div>
-            <div className="flex flex-col">
-              <span className="font-serif tracking-[0.2em] text-sm uppercase text-[#FBFAF5]">
-                {currentBrand.name}
-              </span>
-              <span className="text-[0.58rem] tracking-[0.22em] uppercase text-[#B48B44] font-sans">
-                {currentBrand.eyebrow}
-              </span>
-            </div>
-          </a>
+      {/* Identical Header to Main Site */}
+      <Navigation
+        lang={lang}
+        onSetLang={onSetLang}
+        alwaysVisible
+        onNavigateLink={onNavigateHome}
+      />
 
-          <div className="flex items-center gap-4 sm:gap-6">
-            <a
-              href="/#events"
-              onClick={(e) => {
-                if (onNavigateHome) {
-                  e.preventDefault();
-                  onNavigateHome('#events');
-                }
-              }}
-              className="text-xs uppercase tracking-widest text-[#FBFAF5]/80 hover:text-[#B48B44] transition-colors"
-            >
-              {isFr ? '← Retour aux événements' : '← Back to Events'}
-            </a>
-
-            <div
-              className="flex items-center text-xs tracking-widest uppercase border-l border-[#FBFAF5]/20 pl-4 sm:pl-6 space-x-2"
-              role="group"
-              aria-label="Language selection"
-            >
-              <button
-                type="button"
-                onClick={() => onSetLang && onSetLang('en')}
-                className={`cursor-pointer transition-colors duration-300 ${
-                  lang === 'en'
-                    ? 'text-[#B48B44] font-semibold'
-                    : 'text-[#FBFAF5]/50 hover:text-[#FBFAF5]'
-                }`}
-              >
-                EN
-              </button>
-              <span className="text-[#FBFAF5]/25">|</span>
-              <button
-                type="button"
-                onClick={() => onSetLang && onSetLang('fr')}
-                className={`cursor-pointer transition-colors duration-300 ${
-                  lang === 'fr'
-                    ? 'text-[#B48B44] font-semibold'
-                    : 'text-[#FBFAF5]/50 hover:text-[#FBFAF5]'
-                }`}
-              >
-                FR
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Deep Navy Forum Showcase & Poster Carousel Section */}
-      <section className="bg-[#0C1B26] text-[#FBFAF5] pt-12 pb-16 px-6 md:px-16 border-b border-[#B48B44]/30">
+      {/* Deep Navy Forum Showcase & Poster Carousel Section (padded below fixed header) */}
+      <section className="bg-[#0C1B26] text-[#FBFAF5] pt-28 sm:pt-32 pb-16 px-6 md:px-16 border-b border-[#B48B44]/30">
         <div className="max-w-6xl mx-auto">
           {/* Page Kicker & Selectable Cohort Tabs (Ordered by Date) */}
           <div className="mb-10">
