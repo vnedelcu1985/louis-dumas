@@ -78,8 +78,11 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit;
 }
 
-// Destination mailbox
-$to = 'info@louisdumas.com';
+// Destination mailboxes
+$recipients = [
+    'info@louisdumas.com',
+    'louisdumas9@gmail.com',
+];
 
 // Subject line (flagged with [Possible Automated Submission] if suspicious)
 $baseSubject = 'Inquiry - ' . $requestType . ' - ' . $name;
@@ -110,13 +113,16 @@ $headers[] = 'Content-Type: text/plain; charset=UTF-8';
 $headers[] = 'From: Louis Dumas Advisory <info@louisdumas.com>';
 $headers[] = 'Reply-To: ' . $name . ' <' . $email . '>';
 $headers[] = 'X-Mailer: PHP/' . phpversion();
+$headerString = implode("\r\n", $headers);
 
-// Send email via SiteGround's internal mail server
-$sent = @mail($to, $subject, $body, implode("\r\n", $headers));
-
-if ($sent) {
-    echo json_encode(['success' => true]);
-} else {
-    error_log("Notice: mail() relay attempted for $to from $email");
-    echo json_encode(['success' => true]);
+// Send email via SiteGround's internal mail server to each destination mailbox
+$allSent = true;
+foreach ($recipients as $to) {
+    $sent = @mail($to, $subject, $body, $headerString);
+    if (!$sent) {
+        $allSent = false;
+        error_log("Notice: mail() relay attempted for $to from $email");
+    }
 }
+
+echo json_encode(['success' => true, 'delivered' => $allSent]);
