@@ -302,6 +302,44 @@ export const forumBrochureQuebecFr = {
   ],
 };
 
+export const forumBrochureTorontoFr = {
+  eyebrow: "THE ARCHITECTURE OF LEADERSHIP",
+  subEyebrow: "TORONTO · 9 FÉVRIER 2027 · HUIT PLACES",
+  pdfUrl: "/documents/architecture-of-leadership-toronto-2027-en.pdf",
+  pdfFileName: "The-Architecture-of-Leadership-Toronto-2027.pdf",
+  thumbnailUrl: "/images/forums/forum-toronto-2027-en-page-1.jpg",
+  venue: "Hôtel Le Germain Maple Leaf Square, 75, boul. Bremner, Toronto",
+  seats: "Huit",
+  seatsDetail: "Huit places (sept pairs et trois hôtes)",
+  bgColor: "#F2EBE0",
+  slides: [
+    {
+      page: 1,
+      numeral: "01",
+      pillar: "TORONTO",
+      imageUrl: "/images/forums/forum-toronto-2027-en-page-1.jpg",
+    },
+    {
+      page: 2,
+      numeral: "02",
+      pillar: "DISCERNEMENT",
+      imageUrl: "/images/forums/forum-toronto-2027-en-page-2.jpg",
+    },
+    {
+      page: 3,
+      numeral: "03",
+      pillar: "DIALOGUE SOCRATIQUE",
+      imageUrl: "/images/forums/forum-toronto-2027-en-page-3.jpg",
+    },
+    {
+      page: 4,
+      numeral: "04",
+      pillar: "HÔTES ET DÉTAILS",
+      imageUrl: "/images/forums/forum-toronto-2027-en-page-4.jpg",
+    },
+  ],
+};
+
 export const eventsFr = [
   {
     id: 2,
@@ -365,6 +403,34 @@ export const eventsFr = [
       "Ces forums s'adressent aux leaders et aux leaders de la relève qui souhaitent aller au-delà des cadres théoriques et du management traditionnel — pour examiner comment ils prennent réellement leurs décisions sous pression, et comment instaurer les conditions permettant aux autres d'en faire autant.",
     type: "Forum de direction",
     badge: "Cohorte francophone",
+  },
+  {
+    id: 6,
+    slug: "toronto",
+    cityShort: "Toronto",
+    date: new Date(2027, 1, 9),
+    dateDisplay: "9 févr. 2027",
+    city: "Toronto, Ontario / En personne",
+    venue: "Hôtel Le Germain Maple Leaf Square, 75, boul. Bremner, Toronto",
+    time: "8 h 30 – 16 h 30",
+    seats: "Huit",
+    fee: "1 800 $ + TVH",
+    applicationsClose: "Vendredi 29 janvier 2027",
+    hostedBy: "Next Pattern Intel",
+    cohortLang: "en",
+    brochureKey: "toronto-en",
+    externalRegisterUrl: "https://www.nextpatternintel.com/register",
+    externalInfoUrl: "https://www.nextpatternintel.com/architecture-of-leadership/",
+    ctaLabel: "Manifester votre intérêt",
+    ctaFullLabel: "Manifester votre intérêt",
+    title: "The Architecture of Leadership — Décisions stratégiques sous pression",
+    subtitle: "Quel est le véritable coût d'une décision lorsque l'information est limitée et que les priorités s'opposent ?",
+    summary:
+      "Anglais — Mardi 9 février 2027 · 8 h 30 à 16 h 30 · Coanimé par Next Pattern Intel et les Forums Louis Dumas.",
+    description:
+      "Quel est le véritable coût d'une décision lorsque l'information est limitée et que les priorités s'opposent ? Lorsque tout évolue rapidement, les dirigeants disposent rarement d'un portrait complet ou d'une priorité unique et évidente. Ce qui fait la différence, c'est le discernement.\n\nC'est pourquoi Next Pattern Intel et Louis Dumas organisent un forum d'une journée pour les dirigeants qui souhaitent aiguiser le leur. Vous reviendrez sur les décisions qui vous ont mené jusqu'ici, mettrez à l'épreuve les valeurs qui guident votre leadership et vous préparerez aux décisions à venir.\n\nLa table est restreinte, confidentielle et soigneusement composée de trois hôtes et de sept pairs issus d'autres organisations, réunis autour d'une conversation ouverte et exigeante sur l'éthique, les valeurs en pratique et les réalités quotidiennes de la direction d'une organisation.\n\nLes places sont limitées. Apprenez-en davantage ou demandez une place. Coanimé par Next Pattern Intel et les Forums Louis Dumas.",
+    type: "Forum de direction",
+    badge: "Présenté par Next Pattern Intel",
   },
   {
     id: 5,

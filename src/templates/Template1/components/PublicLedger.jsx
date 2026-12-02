@@ -320,6 +320,14 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
                 {filteredEvents.map((event, idx) => {
                   const isExpanded = expandedEventId === event.id;
                   const registerHref = event.slug ? `/register/${event.slug}` : '/register';
+                  const isExternal = Boolean(event.externalRegisterUrl);
+                  const topCtaLabel =
+                    event.ctaLabel || i18n.registerButton || (lang === 'fr' ? "S'inscrire" : 'Register');
+                  const expandedCtaLabel =
+                    event.ctaFullLabel ||
+                    i18n.registerForEvent ||
+                    (lang === 'fr' ? "S'inscrire à cet événement" : 'Register for this Event');
+                  const descriptionParagraphs = String(event.description || '').split('\n\n');
 
                   return (
                     <React.Fragment key={event.id}>
@@ -353,30 +361,44 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
                               — {event.city}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2.5">
+                          <div className="flex flex-wrap items-center gap-2.5">
                             <span className="text-xs uppercase tracking-widest border border-[#FBFAF5]/20 px-3 py-1 group-hover:border-[#B48B44] transition-colors duration-500 inline-block w-max rounded-sm text-[#FBFAF5]/80">
                               {event.type}
                             </span>
-                            <a
-                              href={registerHref}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                handleRegister(event);
-                              }}
-                              className="group/btn inline-flex items-center gap-1.5 px-3 py-1 text-xs uppercase tracking-widest bg-[#B48B44] hover:bg-[#FBFAF5] text-[#0C1B26] font-medium rounded-sm transition-all duration-300 cursor-pointer shadow-sm hover:shadow"
-                              aria-label={`${i18n.registerButton || 'Register'} — ${event.title}`}
-                            >
-                              <span>{i18n.registerButton || (lang === 'fr' ? "S'inscrire" : 'Register')}</span>
-                              <span className="transition-transform duration-300 group-hover/btn:translate-x-0.5">→</span>
-                            </a>
+                            {isExternal ? (
+                              <a
+                                href={event.externalRegisterUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="group/btn inline-flex items-center gap-1.5 px-3 py-1 text-xs uppercase tracking-widest bg-[#B48B44] hover:bg-[#FBFAF5] text-[#0C1B26] font-medium rounded-sm transition-all duration-300 cursor-pointer shadow-sm hover:shadow"
+                                aria-label={`${topCtaLabel} — ${event.title}`}
+                              >
+                                <span>{topCtaLabel}</span>
+                                <span className="transition-transform duration-300 group-hover/btn:translate-x-0.5">→</span>
+                              </a>
+                            ) : (
+                              <a
+                                href={registerHref}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  handleRegister(event);
+                                }}
+                                className="group/btn inline-flex items-center gap-1.5 px-3 py-1 text-xs uppercase tracking-widest bg-[#B48B44] hover:bg-[#FBFAF5] text-[#0C1B26] font-medium rounded-sm transition-all duration-300 cursor-pointer shadow-sm hover:shadow"
+                                aria-label={`${topCtaLabel} — ${event.title}`}
+                              >
+                                <span>{topCtaLabel}</span>
+                                <span className="transition-transform duration-300 group-hover/btn:translate-x-0.5">→</span>
+                              </a>
+                            )}
                           </div>
                         </div>
 
-                        <div className="text-2xl md:text-3xl font-serif mb-2 text-[#FBFAF5] group-hover:text-[#B48B44] transition-colors duration-500 flex justify-between items-center">
-                          {event.title}
+                        <div className="text-2xl md:text-3xl font-serif mb-2 text-[#FBFAF5] group-hover:text-[#B48B44] transition-colors duration-500 flex justify-between items-center gap-3">
+                          <span>{event.title}</span>
                           <ChevronDown
-                            className={`w-5 h-5 text-[#FBFAF5]/30 transition-transform duration-700 ${
+                            className={`w-5 h-5 shrink-0 text-[#FBFAF5]/30 transition-transform duration-700 ${
                               expandedEventId === event.id ? 'rotate-180 text-[#9D2933]' : ''
                             }`}
                           />
@@ -387,25 +409,73 @@ export default function PublicLedger({ lang = 'en', onRegisterEvent }) {
                         <div
                           className={`overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] ${
                             expandedEventId === event.id
-                              ? 'max-h-[500px] opacity-100 mt-6'
+                              ? 'max-h-[1200px] opacity-100 mt-6'
                               : 'max-h-0 opacity-0 mt-0'
                           }`}
                         >
                           <div className="pt-6 border-t border-[#FBFAF5]/10 text-base md:text-lg font-light text-[#FBFAF5]/85 leading-relaxed bg-[#FBFAF5]/5 p-6 border-l-2 border-l-[#9D2933] rounded-sm">
-                            <p>{event.description}</p>
-                            <div className="mt-5 pt-4 border-t border-[#FBFAF5]/10 flex justify-end">
-                              <a
-                                href={registerHref}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  handleRegister(event);
-                                }}
-                                className="group/btn inline-flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest bg-[#B48B44] hover:bg-[#FBFAF5] text-[#0C1B26] font-medium rounded-sm transition-all duration-300 cursor-pointer shadow-md"
-                              >
-                                <span>{i18n.registerForEvent || (lang === 'fr' ? "S'inscrire à cet événement" : 'Register for this Event')}</span>
-                                <span className="transition-transform duration-300 group-hover/btn:translate-x-0.5">→</span>
-                              </a>
+                            <div className="space-y-3">
+                              {descriptionParagraphs.map((paragraph, pIdx) => (
+                                <p key={pIdx}>{paragraph}</p>
+                              ))}
+                            </div>
+                            {isExternal && (
+                              <div className="mt-4 pt-4 border-t border-[#FBFAF5]/10 text-xs font-mono tracking-wider text-[#B48B44] space-y-1">
+                                {event.venue && (
+                                  <div>
+                                    {i18n.locationLabel} {event.venue}
+                                    {event.time ? ` · ${event.time}` : ''}
+                                  </div>
+                                )}
+                                {event.fee && (
+                                  <div className="text-[#FBFAF5]/65">
+                                    {lang === 'fr' ? 'Tarif :' : 'Fee:'} {event.fee}
+                                    {event.applicationsClose
+                                      ? ` · ${lang === 'fr' ? 'Clôture :' : 'Applications close:'} ${event.applicationsClose}`
+                                      : ''}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                            <div className="mt-5 pt-4 border-t border-[#FBFAF5]/10 flex flex-wrap items-center justify-end gap-3">
+                              {isExternal ? (
+                                <>
+                                  <a
+                                    href={registerHref}
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      handleRegister(event);
+                                    }}
+                                    className="inline-flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest border border-[#FBFAF5]/25 hover:border-[#B48B44] text-[#FBFAF5]/90 hover:text-[#B48B44] rounded-sm transition-all duration-300 cursor-pointer"
+                                  >
+                                    <span>{lang === 'fr' ? "Voir l'affiche" : 'View Poster'}</span>
+                                  </a>
+                                  <a
+                                    href={event.externalRegisterUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="group/btn inline-flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest bg-[#B48B44] hover:bg-[#FBFAF5] text-[#0C1B26] font-medium rounded-sm transition-all duration-300 cursor-pointer shadow-md"
+                                  >
+                                    <span>{expandedCtaLabel}</span>
+                                    <span className="transition-transform duration-300 group-hover/btn:translate-x-0.5">→</span>
+                                  </a>
+                                </>
+                              ) : (
+                                <a
+                                  href={registerHref}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    handleRegister(event);
+                                  }}
+                                  className="group/btn inline-flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest bg-[#B48B44] hover:bg-[#FBFAF5] text-[#0C1B26] font-medium rounded-sm transition-all duration-300 cursor-pointer shadow-md"
+                                >
+                                  <span>{expandedCtaLabel}</span>
+                                  <span className="transition-transform duration-300 group-hover/btn:translate-x-0.5">→</span>
+                                </a>
+                              )}
                             </div>
                           </div>
                         </div>

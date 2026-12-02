@@ -14,6 +14,7 @@ import {
   forumBrochure,
   forumBrochureMontreal,
   forumBrochureQuebec,
+  forumBrochureToronto,
 } from '../../data/content';
 import {
   eventsFr,
@@ -22,6 +23,7 @@ import {
   forumBrochureFr,
   forumBrochureMontrealFr,
   forumBrochureQuebecFr,
+  forumBrochureTorontoFr,
 } from '../../data/contentFr';
 
 const DEFAULT_OPTIONS_EN = [
@@ -42,6 +44,8 @@ function getBrochureForEvent(event) {
       return forumBrochureMontrealFr || forumBrochureMontreal;
     case 'quebec-fr':
       return forumBrochureQuebecFr || forumBrochureQuebec;
+    case 'toronto-en':
+      return forumBrochureToronto || forumBrochureTorontoFr;
     default:
       return event.cohortLang === 'fr' ? forumBrochureFr : forumBrochure;
   }
@@ -159,9 +163,14 @@ export default function RegisterPage({
     if (typeof document === 'undefined' || !selectedEvent) return;
 
     const cityLabel = selectedEvent.cityShort || selectedEvent.city;
-    const pageTitle = isFr
-      ? `Inscription — ${selectedEvent.title} (${cityLabel}, ${selectedEvent.dateDisplay}) | Louis Dumas`
-      : `Register — ${selectedEvent.title} (${cityLabel}, ${selectedEvent.dateDisplay}) | Louis Dumas`;
+    const actionPrefix = selectedEvent.externalRegisterUrl
+      ? isFr
+        ? "Manifestation d'intérêt"
+        : 'Expression of Interest'
+      : isFr
+        ? 'Inscription'
+        : 'Register';
+    const pageTitle = `${actionPrefix} — ${selectedEvent.title} (${cityLabel}, ${selectedEvent.dateDisplay}) | Louis Dumas`;
 
     document.title = pageTitle;
 
@@ -169,7 +178,7 @@ export default function RegisterPage({
     if (metaDesc) {
       metaDesc.setAttribute(
         'content',
-        `${selectedEvent.summary} ${selectedEvent.description}`
+        `${selectedEvent.summary} ${selectedEvent.description.replace(/\n+/g, ' ')}`
       );
     }
 
@@ -194,7 +203,7 @@ export default function RegisterPage({
       '@context': 'https://schema.org',
       '@type': 'EducationEvent',
       name: `${selectedEvent.title} — ${cityLabel}`,
-      description: selectedEvent.description,
+      description: selectedEvent.description.replace(/\n+/g, ' '),
       startDate: selectedEvent.date.toISOString().split('T')[0],
       endDate: (selectedEvent.endDate || selectedEvent.date).toISOString().split('T')[0],
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
@@ -208,15 +217,33 @@ export default function RegisterPage({
           addressCountry: 'CA',
         },
       },
-      organizer: {
-        '@type': 'Person',
-        name: 'Louis Dumas',
-        jobTitle: isFr
-          ? 'Ancien ambassadeur du Canada'
-          : 'Former Canadian Ambassador',
-        url: 'https://www.louisdumas.com',
-      },
-      url: `https://www.louisdumas.com/register/${selectedEvent.slug || ''}`,
+      organizer: selectedEvent.hostedBy
+        ? [
+            {
+              '@type': 'Organization',
+              name: selectedEvent.hostedBy,
+              url: 'https://www.nextpatternintel.com',
+            },
+            {
+              '@type': 'Person',
+              name: 'Louis Dumas',
+              jobTitle: isFr
+                ? 'Ancien ambassadeur du Canada'
+                : 'Former Canadian Ambassador',
+              url: 'https://www.louisdumas.com',
+            },
+          ]
+        : {
+            '@type': 'Person',
+            name: 'Louis Dumas',
+            jobTitle: isFr
+              ? 'Ancien ambassadeur du Canada'
+              : 'Former Canadian Ambassador',
+            url: 'https://www.louisdumas.com',
+          },
+      url:
+        selectedEvent.externalRegisterUrl ||
+        `https://www.louisdumas.com/register/${selectedEvent.slug || ''}`,
     };
 
     scriptEl.textContent = JSON.stringify(schemaData);
@@ -364,7 +391,7 @@ export default function RegisterPage({
                 : 'Forum Registration — Select a Cohort'}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-4">
               {currentEvents.map((ev) => {
                 const isSelected = ev.id === selectedEvent.id;
                 return (
@@ -431,7 +458,10 @@ export default function RegisterPage({
                     <ChevronLeft className="w-5 h-5" />
                   </button>
 
-                  <div className="relative w-full aspect-[1080/1350] rounded-sm overflow-hidden border border-[#343434]/15 bg-[#18070B] shadow-sm">
+                  <div
+                    className="relative w-full aspect-[1080/1350] rounded-sm overflow-hidden border border-[#343434]/15 shadow-sm"
+                    style={{ backgroundColor: activeBrochure.bgColor || '#18070B' }}
+                  >
                     {slides.map((slide, idx) => (
                       <img
                         key={slide.imageUrl}
@@ -460,7 +490,7 @@ export default function RegisterPage({
               </div>
             </div>
 
-            {/* Right Column: Event Framing & Specific Registration Form */}
+            {/* Right Column: Event Framing & Specific Registration / Expression of Interest */}
             <div className="lg:col-span-7 space-y-8">
               {/* Selected Event Framing */}
               <div className="border-b border-[#343434]/10 pb-7">
@@ -477,18 +507,123 @@ export default function RegisterPage({
                   {selectedEvent.title}
                 </h1>
 
-                <p className="text-base font-light text-[#343434]/75 leading-relaxed mb-3">
+                <p className="text-base font-light text-[#343434]/75 leading-relaxed mb-4">
                   {selectedEvent.summary}
                 </p>
 
-                <p className="text-sm md:text-base font-light text-[#343434]/85 leading-relaxed">
-                  {selectedEvent.description}
-                </p>
+                <div className="text-sm md:text-base font-light text-[#343434]/85 leading-relaxed space-y-3">
+                  {String(selectedEvent.description || '')
+                    .split('\n\n')
+                    .map((paragraph, pIdx) => (
+                      <p key={pIdx}>{paragraph}</p>
+                    ))}
+                </div>
               </div>
 
-              {/* Dedicated Registration Form (Identical styling to ConfidentialInquiry) */}
+              {/* External Partner Expression of Interest (Toronto — Next Pattern Intel) OR Direct Louis Dumas Form */}
               <div className="pt-2">
-                {submitted ? (
+                {selectedEvent.externalRegisterUrl ? (
+                  <div className="bg-white border border-[#343434]/15 border-l-2 border-l-[#9D2933] p-7 sm:p-8 rounded-sm shadow-[0_10px_30px_rgba(0,0,0,0.04)] space-y-6">
+                    <div>
+                      <div className="text-[0.68rem] tracking-[0.28em] uppercase font-mono text-[#9D2933] mb-2">
+                        {isFr ? "Manifestation d'intérêt" : 'Expression of Interest'}
+                      </div>
+                      <h2 className="text-2xl font-serif text-[#165E83] mb-2">
+                        {isFr
+                          ? 'Inscriptions gérées par Next Pattern Intel'
+                          : 'Hosted & Managed by Next Pattern Intel'}
+                      </h2>
+                      <p className="text-sm font-light text-[#343434]/80 leading-relaxed">
+                        {isFr
+                          ? "Ce forum d'une journée à Toronto est coanimé par Next Pattern Intel et Louis Dumas. Les manifestations d'intérêt et demandes de place se font directement sur le site de Next Pattern Intel. Aucun paiement n'est exigé à l'avance — chaque demande est examinée et suivie d'un entretien confidentiel de 15 minutes."
+                          : 'This one-day forum in Toronto is co-hosted by Next Pattern Intel and Louis Dumas. Expressions of interest and seat requests are submitted directly through Next Pattern Intel. Nothing is paid upfront — every inquiry is reviewed and followed by a confidential 15-minute introductory call.'}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-y border-[#343434]/10 text-xs font-sans">
+                      {selectedEvent.venue && (
+                        <div>
+                          <div className="text-[0.62rem] font-mono uppercase tracking-widest text-[#343434]/50 mb-1">
+                            {isFr ? 'Lieu' : 'Venue'}
+                          </div>
+                          <div className="text-[#343434] font-medium">
+                            {selectedEvent.venue}
+                          </div>
+                        </div>
+                      )}
+                      {selectedEvent.time && (
+                        <div>
+                          <div className="text-[0.62rem] font-mono uppercase tracking-widest text-[#343434]/50 mb-1">
+                            {isFr ? 'Horaire' : 'Time'}
+                          </div>
+                          <div className="text-[#343434] font-medium">
+                            {selectedEvent.time}
+                          </div>
+                        </div>
+                      )}
+                      <div>
+                        <div className="text-[0.62rem] font-mono uppercase tracking-widest text-[#343434]/50 mb-1">
+                          {isFr ? 'Places' : 'Seats'}
+                        </div>
+                        <div className="text-[#343434] font-medium">
+                          {isFr ? '8 places (sept pairs et trois hôtes)' : '8 seats (seven peers and three hosts)'}
+                        </div>
+                      </div>
+                      {selectedEvent.fee && (
+                        <div>
+                          <div className="text-[0.62rem] font-mono uppercase tracking-widest text-[#343434]/50 mb-1">
+                            {isFr ? 'Tarif & Clôture' : 'Fee & Applications'}
+                          </div>
+                          <div className="text-[#343434] font-medium">
+                            {selectedEvent.fee}
+                            {selectedEvent.applicationsClose
+                              ? ` · ${isFr ? 'Clôture :' : 'Closes'} ${selectedEvent.applicationsClose}`
+                              : ''}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-4 pt-1">
+                      <a
+                        href={selectedEvent.externalRegisterUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group inline-flex items-center justify-center gap-3 border border-[#165E83] bg-[#165E83] text-[#FBFAF5] hover:bg-transparent hover:text-[#165E83] px-8 py-4 text-xs font-sans tracking-widest uppercase transition-all duration-300 w-full sm:w-auto font-medium"
+                      >
+                        <span>
+                          {selectedEvent.ctaFullLabel ||
+                            (isFr ? 'Manifester votre intérêt' : 'Express Your Interest')}
+                        </span>
+                        <span className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
+                      </a>
+
+                      {selectedEvent.externalInfoUrl && (
+                        <a
+                          href={selectedEvent.externalInfoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 border border-[#343434]/25 text-[#343434]/85 hover:border-[#165E83] hover:text-[#165E83] px-6 py-4 text-xs font-sans tracking-widest uppercase transition-all duration-300 w-full sm:w-auto"
+                        >
+                          <span>{isFr ? 'En savoir plus' : 'Learn More'}</span>
+                        </a>
+                      )}
+
+                      <a
+                        href="/#events"
+                        onClick={(e) => {
+                          if (onNavigateHome) {
+                            e.preventDefault();
+                            onNavigateHome('#events');
+                          }
+                        }}
+                        className="inline-flex items-center justify-center gap-2 text-[#343434]/75 hover:text-[#9D2933] px-2 py-2 text-xs font-sans tracking-widest uppercase transition-colors duration-300 cursor-pointer"
+                      >
+                        <span>{isFr ? '← Retour aux événements' : '← Back to Events'}</span>
+                      </a>
+                    </div>
+                  </div>
+                ) : submitted ? (
                   <div className="bg-[#165E83]/5 border border-[#165E83]/20 p-8 rounded-sm text-left space-y-4">
                     <div className="flex items-center gap-3 text-[#165E83]">
                       <CheckCircle2 className="w-6 h-6 text-[#B48B44]" />
