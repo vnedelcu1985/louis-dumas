@@ -150,9 +150,9 @@ export const servicesFr = [
 export const forumBrochureFr = {
   eyebrow: "FORUMS ÉTHIQUE ET LEADERSHIP",
   subEyebrow: "OTTAWA · 2027 · HUIT PLACES PAR COHORTE",
-  pdfUrl: "/documents/forums-ethique-et-leadership-2027-fr.pdf",
+  pdfUrl: "/documents/forums-ethique-et-leadership-2027-fr.pdf?v=2",
   pdfFileName: "Louis-Dumas-Forums-Ethique-et-Leadership-2027-FR.pdf",
-  thumbnailUrl: "/images/forums/forum-2027-fr-page-1.jpg",
+  thumbnailUrl: "/images/forums/forum-2027-fr-page-1.jpg?v=2",
   venue: "Alt Hotel Ottawa",
   seats: "Huit",
   seatsDetail: "Huit places par cohorte",
@@ -173,7 +173,7 @@ export const forumBrochureFr = {
       numeral: "01",
       pillar: "DISCERNEMENT",
       accentColor: "#9D2933",
-      imageUrl: "/images/forums/forum-2027-fr-page-1.jpg",
+      imageUrl: "/images/forums/forum-2027-fr-page-1.jpg?v=2",
       headline: "Qu’est-ce qui compte pour vous ?",
       subhead: "Lorsque la pression monte, qu’est-ce qui guide votre discernement ?",
       body: "Deux jours pour examiner comment vous prenez réellement vos décisions sous pression, à l’aide de questions socratiques.",
@@ -183,7 +183,7 @@ export const forumBrochureFr = {
       numeral: "02",
       pillar: "CLARTÉ",
       accentColor: "#B48B44",
-      imageUrl: "/images/forums/forum-2027-fr-page-2.jpg",
+      imageUrl: "/images/forums/forum-2027-fr-page-2.jpg?v=2",
       headline: "Deux jours. Huit leaders. Un dialogue franc.",
       steps: [
         {
@@ -205,11 +205,11 @@ export const forumBrochureFr = {
       numeral: "03",
       pillar: "COURAGE",
       accentColor: "#165E83",
-      imageUrl: "/images/forums/forum-2027-fr-page-3.jpg",
+      imageUrl: "/images/forums/forum-2027-fr-page-3.jpg?v=2",
       kicker: "VOTRE HÔTE",
       headline: "Louis Dumas",
       subhead: "Ancien ambassadeur du Canada · Coach certifié en éthique et leadership",
-      quote: "« Pas de cours magistraux. Pas de théorie. Seulement des décisions, discutées ensemble. »",
+      quote: "« Repenser le leadership. »",
       sections: [
         {
           label: "POURQUOI LOUIS",

@@ -140,9 +140,9 @@ export const services = [
 export const forumBrochure = {
   eyebrow: "ETHICS & LEADERSHIP FORUMS",
   subEyebrow: "OTTAWA · 2027 · EIGHT SEATS PER COHORT",
-  pdfUrl: "/documents/ethics-and-leadership-forums-2027-en.pdf",
+  pdfUrl: "/documents/ethics-and-leadership-forums-2027-en.pdf?v=2",
   pdfFileName: "Louis-Dumas-Ethics-and-Leadership-Forums-2027-EN.pdf",
-  thumbnailUrl: "/images/forums/forum-2027-en-page-1.jpg",
+  thumbnailUrl: "/images/forums/forum-2027-en-page-1.jpg?v=2",
   venue: "Alt Hotel Ottawa",
   seats: "Eight",
   seatsDetail: "Eight seats per cohort",
@@ -163,7 +163,7 @@ export const forumBrochure = {
       numeral: "01",
       pillar: "JUDGEMENT",
       accentColor: "#9D2933",
-      imageUrl: "/images/forums/forum-2027-en-page-1.jpg",
+      imageUrl: "/images/forums/forum-2027-en-page-1.jpg?v=2",
       headline: "What’s important to you?",
       subhead: "When the pressure is on, what guides your judgement?",
       body: "Two days of candid dialogue on real leadership decisions, examined through Socratic questions.",
@@ -173,7 +173,7 @@ export const forumBrochure = {
       numeral: "02",
       pillar: "CLARITY",
       accentColor: "#B48B44",
-      imageUrl: "/images/forums/forum-2027-en-page-2.jpg",
+      imageUrl: "/images/forums/forum-2027-en-page-2.jpg?v=2",
       headline: "Two days. Eight leaders. Candid dialogue.",
       steps: [
         {
@@ -195,11 +195,11 @@ export const forumBrochure = {
       numeral: "03",
       pillar: "COURAGE",
       accentColor: "#165E83",
-      imageUrl: "/images/forums/forum-2027-en-page-3.jpg",
+      imageUrl: "/images/forums/forum-2027-en-page-3.jpg?v=2",
       kicker: "YOUR HOST",
       headline: "Louis Dumas",
       subhead: "Former Canadian Ambassador · Ethics & Leadership Coach",
-      quote: "“No lectures. No theory. Just decisions, talked through.”",
+      quote: "“Leadership anew.”",
       sections: [
         {
           label: "WHY LOUIS",
